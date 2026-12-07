@@ -15,3 +15,5 @@ dist
 .coverage
 htmlcov/
 .pypirc
+.vscode/
+hints_list

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from copy import deepcopy
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, Union
 
@@ -107,6 +108,16 @@ class Node(ABC, object):
         if self._parent is None:
             return self
         return self._parent._get_root()
+
+    def __deepcopy__(self, memo):
+        clone = self.__class__.__new__(self.__class__)
+        memo[id(self)] = clone
+        for key, value in self.__dict__.items():
+            if key == "_parent":
+                clone.__dict__[key] = None
+            else:
+                clone.__dict__[key] = deepcopy(value, memo)
+        return clone
 
     def update(self):
         self._get_root().update()

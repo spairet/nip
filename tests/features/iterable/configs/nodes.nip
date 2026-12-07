@@ -1,0 +1,11 @@
+choice: &choice @
+  -
+    name: first
+    params:
+      width: 1
+  -
+    name: second
+    params:
+      width: 2
+ref: *choice
+k: @ [10, 20]
