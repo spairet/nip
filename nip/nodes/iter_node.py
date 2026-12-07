@@ -3,8 +3,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 import nip
-from .. import tokens
 
+from .. import tokens
 from .base import Node
 from .reader import read_node
 from .scalar import Value
