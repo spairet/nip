@@ -1,0 +1,2 @@
+item: @ [{'name': 'first'}, {'name': 'second'}]
+n: @ [1, 2]

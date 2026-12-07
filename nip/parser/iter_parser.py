@@ -1,4 +1,5 @@
 from collections import defaultdict
+from copy import deepcopy
 from itertools import product
 from typing import Iterable
 
@@ -30,7 +31,12 @@ class IterParser:  # mb: insert this functionality into Parser (save parsed tree
             for index, group_name in zip(indexes, group_names):
                 for iterator in iter_groups[group_name]:
                     iterator._return_index = index
-            yield element
+            memo = {}
+            snapshot = deepcopy(element, memo)
+            snapshot._update_parents()
+            for iterator in self.iterators:
+                memo[id(iterator)]._realize()
+            yield snapshot
 
     def __iter__(self):
         if self.element is None:

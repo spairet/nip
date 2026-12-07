@@ -3,8 +3,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 import nip
-from .. import tokens
 
+from .. import tokens
 from .base import Node
 from .reader import read_node
 from .scalar import Value
@@ -77,3 +77,8 @@ class Iter(Node):
             return self._value[self._return_index]._dump(dumper)
         else:
             raise nip.dumper.DumpError("Unable to dump Iterable node: unexpected value type")
+
+    def _realize(self, index: int = None):
+        if index is None:
+            index = self._return_index
+        self <<= self._value[index]
