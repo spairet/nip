@@ -1,5 +1,4 @@
 import nip
-import pytest
 
 
 def test_in():
@@ -16,8 +15,7 @@ def test_in():
     assert "third" in config.complex_node
     # assert "complex_node.0" in config  # mb: combined str and index access not supported
     assert "complex_node.third" in config
-    with pytest.raises(NotImplementedError):
-        "other_param.deep_param" in config
+    assert "other_param.deep_param" not in config
 
 
 def test_ambiguity():

@@ -110,9 +110,8 @@ class SymbolExtractor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_Attribute(self, node):
-        """Extract attribute accesses like model.backbone.name"""
+        """Extract maximal attribute access chains like model.backbone.name"""
         if isinstance(node.ctx, ast.Load):  # Only interested in reads
-            # Build the full attribute chain
             parts = []
             current = node
             while isinstance(current, ast.Attribute):
@@ -122,6 +121,8 @@ class SymbolExtractor(ast.NodeVisitor):
                 parts.append(current.id)
                 full_path = ".".join(reversed(parts))
                 self.attribute_accesses.add(full_path)
+            self.visit(current)
+            return
         self.generic_visit(node)
 
 

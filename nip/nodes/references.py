@@ -3,8 +3,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import nip
-from .. import tokens
 
+from .. import tokens
 from .base import Node
 from .reader import read_node
 
@@ -79,4 +79,4 @@ class Link(Node):
         raise NotImplementedError("'__getitem__' is not implemented for Link node.")
 
     def __contains__(self, item):
-        raise NotImplementedError("'in' operator if not implemented for Link node.")
+        return False  # atributes access through link is not supported
