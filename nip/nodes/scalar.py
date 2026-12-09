@@ -50,6 +50,36 @@ class Value(Node):
         return len(self._value)
 
 
+def _eval_with_context(code: str, root: Node, constructor: Constructor):
+    symbols, attributes_access = nip.utils.extract_symbols_from_code(code)
+    namespace = nip.utils.Namespace()
+
+    resolved_symbols = {symbol for symbol in symbols if symbol in constructor}
+    for symbol in resolved_symbols:
+        namespace[symbol] = constructor[symbol]
+
+    # For each path access not rooted in a &link, find its longest prefix in root.
+    resolved_paths = set()
+    for chain in attributes_access:
+        parts = chain.split(".")
+        if parts[0] in resolved_symbols:
+            continue
+        match = next((".".join(parts[:i]) for i in range(len(parts), 0, -1) if ".".join(parts[:i]) in root), None)
+        if match is not None:
+            resolved_paths.add(match)
+
+    # Keep only the shortest prefix among overlapping paths (e.g. `a.b` and `a.b.x`
+    # from `a.b.x + a.b.method()`), otherwise writing `a.b.x` into Namespace after
+    # `a.b` was already set to a constructed object would raise TypeError.
+    kept_paths = []
+    for path in sorted(resolved_paths, key=lambda p: p.count(".")):
+        if not any(path.startswith(shorter + ".") for shorter in kept_paths):
+            kept_paths.append(path)
+            namespace[path] = constructor[root[path]]
+
+    return eval(code, namespace.__dict__)
+
+
 class InlinePython(Node):
     @classmethod
     def read(cls, stream: Stream, parser: Parser):
@@ -62,17 +92,7 @@ class InlinePython(Node):
 
     @nip.constructor.construct_method
     def _construct(self, constructor: Constructor):
-        symbols, attributes_access = nip.utils.extract_symbols_from_code(self._value)
-        namespace = nip.utils.Namespace()
-        root = self._get_root()
-        for item in attributes_access:
-            if item in root:
-                namespace[item] = constructor[root[item]]
-        for symbol in symbols:
-            if symbol in constructor:
-                namespace[symbol] = constructor[symbol]
-        locals().update(namespace.__dict__)
-        return eval(self._value)
+        return _eval_with_context(self._value, self._get_root(), constructor)
 
     def _dump(self, dumper: Dumper):
         return f"`{self._value}`"
@@ -117,17 +137,7 @@ class FString(Node):
 
     @nip.constructor.construct_method
     def _construct(self, constructor: Constructor):
-        symbols, attributes_access = nip.utils.extract_symbols_from_code(f"f{self._value}")
-        namespace = nip.utils.Namespace()
-        root = self._get_root()
-        for item in attributes_access:
-            if item in root:
-                namespace[item] = constructor[root[item]]
-        for symbol in symbols:
-            if symbol in constructor:
-                namespace[symbol] = constructor[symbol]
-        locals().update(namespace.__dict__)
-        return eval(f"f{self._value}")
+        return _eval_with_context(f"f{self._value}", self._get_root(), constructor)
 
     def _dump(self, dumper: Dumper):
         return f"f{self._value}"
